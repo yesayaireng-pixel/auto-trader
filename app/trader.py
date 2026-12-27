@@ -35,6 +35,7 @@ ENV_PATH = ROOT / ".env"
 BACKTEST_PATH = DATA_DIR / "backtest.json"
 GATE_ACK_PATH = DATA_DIR / "gate_ack.json"
 BINANCE_BASE = "https://api.binance.com"
+BINANCE_DATA_BASE = "https://data-api.binance.vision"
 BRIDGE_PATH = ROOT / "mt5_bridge.py"
 
 INTERVAL_MS = {"1m": 60_000, "5m": 300_000, "15m": 900_000, "1h": 3_600_000, "4h": 14_400_000}
@@ -194,13 +195,14 @@ class BinancePublic:
     def __init__(self):
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": "auto-trader/1.0"})
+        self.base = BINANCE_DATA_BASE
 
     def _get(self, path, params=None):
         """GET with two short retries for temporary network or Binance errors."""
         last = None
         for attempt in range(3):
             try:
-                r = self.session.get(BINANCE_BASE + path, params=params, timeout=15)
+                r = self.session.get(self.base + path, params=params, timeout=15)
                 if r.status_code in (418, 429) or r.status_code >= 500:
                     last = RuntimeError("Binance HTTP %d: %s" % (r.status_code, r.text[:160]))
                 elif r.status_code >= 400:
