@@ -537,8 +537,13 @@ function renderHealth(h) {
     </tr>`;
   }).join("");
   const warnings = h.warnings || [];
-  hb.style.display = warnings.length ? "block" : "none";
-  hb.textContent = warnings.length ? "Data warning: " + warnings.join(" ") : "";
+  let hintText = "";
+  const binanceErr = ((h.sources || {}).binance || {}).last_error || "";
+  if (binanceErr.indexOf("451") !== -1) {
+    hintText = " Binance blocked this location. Use a VPN or proxy, then restart the app.";
+  }
+  hb.style.display = warnings.length || hintText ? "block" : "none";
+  hb.textContent = warnings.length ? "Data warning: " + warnings.join(" ") + hintText : (hintText ? "Data warning:" + hintText : "");
 }
 
 function renderForward(f) {
