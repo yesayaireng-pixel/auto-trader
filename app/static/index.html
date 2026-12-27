@@ -206,6 +206,11 @@
       <span>▲ buy</span><span>▼ sell</span>
       <span id="chartInfo"></span>
     </div>
+    <div class="row" style="margin-top:8px">
+      <button id="newsBtn">Fetch news</button>
+      <span id="newsStatus" class="muted"></span>
+    </div>
+    <div id="newsList" class="muted" style="margin-top:8px"></div>
   </div>
 
   <div class="panel" style="margin-top:16px">
@@ -925,6 +930,37 @@ async function refresh() {
 $("chart").addEventListener("mousemove", showTip);
 $("chart").addEventListener("mouseleave", () => { $("chartTip").style.display = "none"; });
 window.addEventListener("resize", drawChart);
+
+$("newsBtn").addEventListener("click", async () => {
+  if (!chartSymbol) return;
+  const btn = $("newsBtn");
+  btn.disabled = true;
+  $("newsStatus").textContent = "Loading news...";
+  $("newsList").innerHTML = "";
+  try {
+    const res = await fetch("/api/news?q=" + encodeURIComponent(chartSymbol) + "&limit=5", { cache: "no-store" });
+    const data = await res.json();
+    if (!data.ok) {
+      $("newsStatus").textContent = data.error || "News request failed.";
+      return;
+    }
+    const articles = data.articles || [];
+    if (!articles.length) {
+      $("newsStatus").textContent = "No news found.";
+      return;
+    }
+    $("newsStatus").textContent = articles.length + " article" + (articles.length === 1 ? "" : "s");
+    $("newsList").innerHTML = articles.map(a =>
+      `<div style="margin-bottom:10px"><a href="${esc(a.url || "")}" target="_blank" rel="noopener">${esc(a.title || "Untitled")}</a>` +
+      `<div class="muted" style="font-size:12px">${esc(a.source || "")} ${esc(a.published_at || "")}</div>` +
+      `<div>${esc((a.description || "").slice(0, 240))}</div></div>`
+    ).join("");
+  } catch (e) {
+    $("newsStatus").textContent = "News request failed.";
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 function downloadCsv(url) {
   const a = document.createElement("a");
