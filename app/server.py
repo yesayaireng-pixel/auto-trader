@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from backtest import load_backtest, run_backtest  # noqa: E402
+from context_news import search_news  # noqa: E402
 from shadow import load_shadow, shadow_snapshot  # noqa: E402
 from trader import Engine, state_path  # noqa: E402
 from validation import load_validation  # noqa: E402
@@ -251,6 +252,18 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"error": msg})
         elif route in ("/", "/index.html"):
             self._file(STATIC / "index.html", "text/html; charset=utf-8")
+        elif route == "/api/news":
+            qs = parse_qs(parsed.query)
+            q = (qs.get("q") or [""])[0]
+            try:
+                limit = int((qs.get("limit") or ["5"])[0])
+            except ValueError:
+                limit = 5
+            ok, result = search_news(q, limit)
+            if not ok:
+                self._json({"ok": False, "error": result}, code=400)
+            else:
+                self._json({"ok": True, "query": q, "articles": result})
         elif route == "/api/state":
             data = engine.snapshot()
             with backtest_lock:
