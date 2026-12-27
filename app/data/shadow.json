@@ -1,0 +1,148 @@
+{
+  "started_at": "2026-12-26 16:57:44 UTC",
+  "start_ms": 1798304264553,
+  "starting_balance": 1000.0,
+  "candidates": {
+    "rsi_gt_60": {
+      "id": "rsi_gt_60",
+      "name": "RSI above 60",
+      "rule": "Buy long when RSI14 is above 60. Exit when RSI14 is below 50.",
+      "side": "long",
+      "cash": 1000.0,
+      "positions": {},
+      "trades": [],
+      "last_exit_ms": {},
+      "realized_pnl": 0.0,
+      "closed_trades": 0,
+      "wins": 0,
+      "fees_paid": 0.0,
+      "costs_paid": 0.0
+    },
+    "ema50_below_ema200": {
+      "id": "ema50_below_ema200",
+      "name": "EMA50 below EMA200",
+      "rule": "Open a short when EMA50 is below EMA200. Exit when EMA50 is above EMA200.",
+      "side": "short",
+      "cash": 850.003000280056,
+      "positions": {
+        "EURUSD": {
+          "side": "short",
+          "qty": 46.72587394983586,
+          "entry_price": 1.0700709430000002,
+          "cost": 50.0,
+          "entry_fee": 0.01,
+          "entry_spread": 0.010002000400079534,
+          "entry_ms": 1798304274066,
+          "platform": "mt5"
+        },
+        "GBPUSD": {
+          "side": "short",
+          "qty": 39.10221959006362,
+          "entry_price": 1.278674214,
+          "cost": 49.99899989998,
+          "entry_fee": 0.009999799979996001,
+          "entry_spread": 0.010001800340058892,
+          "entry_ms": 1798304274066,
+          "platform": "mt5"
+        },
+        "XAUUSD": {
+          "side": "short",
+          "qty": 0.01373993406443219,
+          "entry_price": 3638.8820779999996,
+          "cost": 49.99799981996399,
+          "entry_fee": 0.009999599963992798,
+          "entry_spread": 0.01000160028405009,
+          "entry_ms": 1798304274066,
+          "platform": "mt5"
+        }
+      },
+      "trades": [
+        {
+          "time": "2026-12-26 16:57:54 UTC",
+          "symbol": "EURUSD",
+          "side": "SELL",
+          "label": "OPEN SHORT",
+          "qty": 46.72587394983586,
+          "price": 1.0700709430000002,
+          "quote": 50.0,
+          "fee": 0.01,
+          "finance": 0.0,
+          "spread_slippage": 0.010002000400079534,
+          "pnl": null,
+          "reason": "entry rule: EMA50 below EMA200"
+        },
+        {
+          "time": "2026-12-26 16:57:54 UTC",
+          "symbol": "GBPUSD",
+          "side": "SELL",
+          "label": "OPEN SHORT",
+          "qty": 39.10221959006362,
+          "price": 1.278674214,
+          "quote": 49.99899989998,
+          "fee": 0.009999799979996001,
+          "finance": 0.0,
+          "spread_slippage": 0.010001800340058892,
+          "pnl": null,
+          "reason": "entry rule: EMA50 below EMA200"
+        },
+        {
+          "time": "2026-12-26 16:57:54 UTC",
+          "symbol": "XAUUSD",
+          "side": "SELL",
+          "label": "OPEN SHORT",
+          "qty": 0.01373993406443219,
+          "price": 3638.8820779999996,
+          "quote": 49.99799981996399,
+          "fee": 0.009999599963992798,
+          "finance": 0.0,
+          "spread_slippage": 0.01000160028405009,
+          "pnl": null,
+          "reason": "entry rule: EMA50 below EMA200"
+        }
+      ],
+      "last_exit_ms": {},
+      "realized_pnl": 0.0,
+      "closed_trades": 0,
+      "wins": 0,
+      "fees_paid": 0.0299993999439888,
+      "costs_paid": 0.030005401024188513
+    },
+    "rsi_gt_70": {
+      "id": "rsi_gt_70",
+      "name": "RSI above 70",
+      "rule": "Open a short when RSI14 is above 70. Exit when RSI14 is below 60.",
+      "side": "short",
+      "cash": 1000.0,
+      "positions": {},
+      "trades": [],
+      "last_exit_ms": {},
+      "realized_pnl": 0.0,
+      "closed_trades": 0,
+      "wins": 0,
+      "fees_paid": 0.0,
+      "costs_paid": 0.0
+    },
+    "rizki_momentum_candle": {
+      "id": "rizki_momentum_candle",
+      "name": "Rizki momentum candle (XAUUSD 5m)",
+      "rule": "XAUUSD 5-minute closed bar with range 6.50 USD or more, body 80% or more of the range, and each wick 10% or less of the range. Buy at the next bar open after a bullish bar; sell short at the next bar open after a bearish bar. Stop at the signal bar low or high. Target is 2 times the stop distance. Exit after 12 bars. Cooldown is 3 bars. Size is 5% of equity.",
+      "side": "both",
+      "cash": 1000.0,
+      "positions": {},
+      "trades": [],
+      "last_exit_ms": {},
+      "realized_pnl": 0.0,
+      "closed_trades": 0,
+      "wins": 0,
+      "fees_paid": 0.0,
+      "costs_paid": 0.0,
+      "symbol": "XAUUSD",
+      "interval": "5m",
+      "feed": "xauusd_5m",
+      "last_bar_ms": 1798144800000,
+      "pending": null,
+      "last_exit_bar_ms": null
+    }
+  },
+  "updated_at": "2026-12-27 03:45:02 UTC"
+}

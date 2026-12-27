@@ -1,0 +1,38 @@
+{
+  "mode": "paper",
+  "symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT"],
+  "interval": "1h",
+  "cycle_seconds": 60,
+  "starting_balance": 1000,
+  "per_trade_pct": 5,
+  "max_exposure_pct": 20,
+  "max_positions": 4,
+  "stop_loss_pct": 2,
+  "take_profit_pct": 4,
+  "cooldown_bars": 5,
+  "fee_pct": 0.1,
+  "min_notional": 10,
+  "costs": {
+    "spread_pct": 0.02,
+    "slippage_pct": 0.01,
+    "short_finance_pct_per_day": 0.01
+  },
+  "health": {
+    "price_stale_seconds": 300,
+    "candle_stale_factor": 2.5
+  },
+  "backtest": {
+    "interval": "1h",
+    "days": 30
+  },
+  "mt5": {
+    "enabled": true,
+    "symbols": ["EURUSD", "GBPUSD", "USDJPY", "XAUUSD"],
+    "timeframe": "1h",
+    "backtest_days": 3200,
+    "fee_pct": 0.02,
+    "python": "py -3.14",
+    "marks": true,
+    "marks_file": ""
+  }
+}

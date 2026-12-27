@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Trader</title>
+<style>
+  :root {
+    --bg: #0b1018; --panel: #141b2b; --panel2: #101624; --line: #26314a; --text: #e6ebf5;
+    --muted: #8b96ad; --green: #2ecc71; --red: #e74c3c; --amber: #f1c40f;
+    --blue: #4aa3ff; --purple: #c084fc; --chip: #222c42;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 500px at 70% -10%, #16223a 0%, var(--bg) 60%);
+         color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: .3px; }
+  h2 { font-size: 15px; margin: 0 0 12px; font-weight: 600; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .4px; }
+  .pill.paper { background: #23324d; color: var(--blue); }
+  .pill.live { background: #3a1f1f; color: #ff7b6b; }
+  .pill.ok { background: #1d3328; color: var(--green); }
+  .pill.stopped { background: #3b3016; color: var(--amber); }
+  .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 6px; animation: pulse 1.6s infinite; vertical-align: middle; }
+  .live-dot.off { background: var(--red); animation: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(46,204,113,.6); } 70% { box-shadow: 0 0 0 8px rgba(46,204,113,0); } 100% { box-shadow: 0 0 0 0 rgba(46,204,113,0); } }
+  .muted { color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .card { background: linear-gradient(160deg, var(--panel) 0%, var(--panel2) 100%); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+  .card .value { font-size: 24px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .card .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 8px; border-bottom: 1px solid #1e2740; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr.clickable { cursor: pointer; }
+  tbody tr.clickable:hover { background: #1a2337; }
+  tbody tr.selected { background: #1d2a45; }
+  .num { text-align: right; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+  .tag.buy { background: #143a26; color: var(--green); }
+  .tag.sell { background: #3e1c1c; color: #ff7b6b; }
+  .tag.hold { background: var(--chip); color: var(--muted); }
+  .tag.mt5 { background: #2b2447; color: #b9a4ff; }
+  .tag.binance { background: #3a3014; color: #f1c40f; }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+  .reason { color: var(--muted); font-size: 12px; max-width: 280px; }
+  .sig-table { table-layout: fixed; }
+  .sig-table td.reason { min-width: 0; max-width: none; overflow-wrap: anywhere; }
+  .sig-table td, .sig-table th { padding: 6px 6px; }
+  .btn { background: #2a3a5c; color: var(--text); border: 1px solid #3a4d77; border-radius: 7px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: #34496f; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.light { background: transparent; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .spacer { flex: 1; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .metric { background: #121827; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .metric .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  .metric .v { font-size: 18px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .logs { font: 12px/1.6 Consolas, monospace; color: #aeb9cf; max-height: 240px; overflow-y: auto; background: #121827; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; }
+  .empty { color: var(--muted); padding: 14px 4px; }
+  .banner { background: #3b3016; color: #ffd97a; border: 1px solid #6b5520; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; display: none; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .checklist { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .checklist li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+  .scroll { overflow-x: auto; }
+  .sym-btn { background: #1a2337; color: var(--muted); border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .sym-btn:hover { color: var(--text); }
+  .sym-btn.active { background: #2a3a5c; color: var(--text); border-color: #4a6399; }
+  .chart-wrap { position: relative; margin-top: 10px; }
+  #chart { width: 100%; display: block; border-radius: 8px; background: #0e1421; border: 1px solid var(--line); }
+  #chartTip { position: absolute; display: none; pointer-events: none; background: #0b1018ee; border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 12px; white-space: nowrap; color: var(--text); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  @keyframes flashUp { 0% { background: rgba(46,204,113,.35); } 100% { background: transparent; } }
+  @keyframes flashDown { 0% { background: rgba(231,76,60,.35); } 100% { background: transparent; } }
+  td.flash-up { animation: flashUp .9s; }
+  td.flash-down { animation: flashDown .9s; }
+  @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .cards { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="row">
+      <h1>Auto Trader</h1>
+      <span id="modePill" class="pill paper">PAPER</span>
+      <span id="liveWarn" class="pill stopped" style="display:none">LIVE MODE, NO KEYS: PAPER ONLY</span>
+      <span id="mt5Pill" class="pill stopped" style="display:none">MT5: not connected</span>
+      <span class="muted"><span id="liveDot" class="live-dot"></span><span id="liveText">LIVE</span></span>
+    </div>
+    <div class="row">
+      <span id="updated" class="muted">loading...</span>
+      <button id="backtestBtn" class="btn">Run backtest</button>
+      <button id="backtestMt5Btn" class="btn light">Run MT5 backtest</button>
+      <button id="resetBtn" class="btn light">Reset paper account</button>
+      <button id="killBtn" class="btn light">Stop trading + close paper positions</button>
+      <button id="liveBtn" class="btn light">Enable live mode</button>
+    </div>
+  </header>
+
+  <div id="errorBanner" class="banner"></div>
+  <div id="healthBanner" class="banner" style="display:none;background:#3b2c16;border-color:#8a6a24;color:#ffd97a"></div>
+  <div id="pauseBanner" class="banner" style="display:none;background:#3e1c1c;border-color:#7a3030;color:#ffb3a8"></div>
+  <div id="liveMsg" class="banner" style="display:none"></div>
+  <div class="note" style="margin:-6px 0 14px">Safety: MT5 is data only and cannot place orders. Binance live mode needs the typed phrase ENABLE LIVE TRADING. The kill switch closes paper positions only.</div>
+
+  <div class="panel" style="margin-bottom:16px">
+    <div class="row" style="margin-bottom:8px">
+      <h2 style="margin:0">Live promotion gate</h2>
+      <span class="spacer"></span>
+      <button id="gateAckBtn" class="btn light" style="display:none">Mark broker cost check done</button>
+      <span id="liveGateTag" class="tag hold">CHECKING</span>
+    </div>
+    <div id="liveGateBody" class="empty">Waiting for the first scan...</div>
+    <div class="note">Live mode is blocked until every check passes: the forward test checklist, a small minimum sample, locked rules, data health, and your broker cost check. Binance API keys and the typed phrase ENABLE LIVE TRADING are still required. Live mode only trades Binance USDT spot pairs; MT5 orders stay blocked.</div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="label">Equity</div><div class="value" id="equity">-</div><div class="sub" id="equitySub">-</div></div>
+    <div class="card"><div class="label">Total profit / loss</div><div class="value" id="pnl">-</div><div class="sub" id="pnlSub">-</div></div>
+    <div class="card"><div class="label">Cash</div><div class="value" id="cash">-</div><div class="sub">ready to use</div></div>
+    <div class="card"><div class="label">Money at risk now</div><div class="value" id="exposure">-</div><div class="sub" id="exposureSub">-</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:16px">
+    <div class="row" style="margin-bottom:8px">
+      <h2 style="margin:0">Weekly summary</h2>
+      <span class="spacer"></span>
+      <span class="muted" id="weeklyPeriod">Last 7 days</span>
+    </div>
+    <div id="weeklyBody" class="empty">Waiting for the first scan...</div>
+    <div class="note">Current account, last 7 days. Closed trades count only trades closed in this window. Fees and costs include all fills in this window, even for positions still open. Fees are exchange fees. Other costs are spread, slippage and short financing. The forward checklist status uses its 5 automatic checks plus the manual broker cost check.</div>
+  </div>
+
+  <div class="panel" style="margin-bottom:16px">
+    <h2>Data health</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Source</th><th>Status</th><th class="num">Last price update</th><th class="num">Last candle</th><th>Last error</th></tr></thead>
+        <tbody id="healthBody"><tr><td colspan="5" class="empty">Waiting for the first scan...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="note">Prices are old if there is no new update in 5 minutes. Candles are old if the last closed hour candle is more than 2.5 hours old. Weekend or holiday market closures can make MT5 candles old.</div>
+  </div>
+
+  <div class="panel">
+    <h2>What to do now (signals)</h2>
+    <div class="scroll">
+      <table class="sig-table">
+        <colgroup><col style="width:14%"><col style="width:12%"><col style="width:17%"><col style="width:13%"><col style="width:13%"><col style="width:10%"><col style="width:21%"></colgroup>
+        <thead><tr>
+          <th>Symbol</th><th>Do this</th><th class="num">Price</th>
+          <th class="num">Stop loss</th><th class="num">Take profit</th><th class="num">Size $</th><th>Why</th>
+        </tr></thead>
+        <tbody id="signalsBody"><tr><td colspan="7" class="empty">Waiting for the first scan...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="note">BUY opens a long (or covers a short), SELL opens a short (or closes a long), HOLD means wait. The paper account trades both sides from these signals. These signals come from the app rules on MT5 data. In 8 years the rules were flat or losing, so treat this as paper watching only, not as financial advice. A stop loss limits loss per trade, but the fill can be worse than the price shown.</div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="row" style="margin-bottom:8px">
+      <h2 style="margin:0">Forward paper test</h2>
+      <span class="spacer"></span>
+      <button id="forwardCsvBtn" class="btn light" disabled title="Download forward-test trades as a CSV file">Export forward trades CSV</button>
+    </div>
+    <div id="forwardBody" class="empty">No forward test yet.</div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="row" style="margin-bottom:8px">
+      <h2 style="margin:0">Shadow paper tests (candidate rules)</h2>
+      <span class="spacer"></span>
+      <span class="muted" id="shadowPeriod"></span>
+      <button id="shadowRestartBtn" class="btn light" title="Start the shadow paper test again with fresh 1,000 USD paper accounts">Restart shadow test</button>
+      <button id="shadowCsvBtn" class="btn light" disabled title="Download shadow candidate results and trades as a CSV file">Export shadow CSV</button>
+    </div>
+    <div id="shadowBody" class="empty">No shadow test yet.</div>
+    <div id="shadowFeedHealth" class="muted" style="margin:6px 0;font-size:12px">Shadow feed: not checked yet.</div>
+    <div class="note">Paper only. No real money. Each candidate has its own paper account. Same fees, costs and risk limits as paper trading. The Rizki momentum-candle candidate uses its own 5-minute XAUUSD data feed from MT5. Results are saved in app/data/shadow.json and do not change the main paper account or the locked forward test.</div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="row" style="margin-bottom:4px">
+      <h2 style="margin:0">Live chart</h2>
+      <span class="spacer"></span>
+      <span class="muted" id="rulesLine"></span>
+    </div>
+    <div class="row" id="symBtns"></div>
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+      <div id="chartTip"></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:#f1c40f"></i>EMA 9</span>
+      <span><i style="background:#4aa3ff"></i>EMA 21</span>
+      <span><i style="background:#c084fc"></i>EMA 50</span>
+      <span>▲ buy</span><span>▼ sell</span>
+      <span id="chartInfo"></span>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h2>Market scan</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th>Market</th><th>Symbol</th><th class="num">Price</th><th>Signal</th><th class="num">RSI</th>
+          <th class="num">EMA 9</th><th class="num">EMA 21</th><th class="num">EMA 50</th><th>Why</th>
+        </tr></thead>
+        <tbody id="marketBody"><tr><td colspan="9" class="empty">Waiting for the first scan...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2>Open positions</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Symbol</th><th>Side</th><th class="num">Amount</th><th class="num">Entry price</th><th class="num">Now</th><th class="num">Value</th><th class="num">P&amp;L</th></tr></thead>
+          <tbody id="posBody"><tr><td colspan="7" class="empty">No open positions.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row" style="margin-bottom:10px">
+        <h2 style="margin:0">Backtest on past prices</h2>
+        <span class="spacer"></span>
+        <button id="btCsvBtn" class="btn light" disabled title="Download latest Binance backtest summary and every trade as a CSV file">Export Binance CSV</button>
+        <button id="btMt5CsvBtn" class="btn light" disabled title="Download latest MT5 backtest summary and every trade as a CSV file">Export MT5 CSV</button>
+      </div>
+      <div class="label">Binance spot</div>
+      <div id="btBody" class="empty">No backtest yet. Click "Run backtest".</div>
+      <div class="label" style="margin-top:12px">MT5 demo (EURUSD, GBPUSD, USDJPY, XAUUSD)</div>
+      <div id="btMt5Body" class="empty">No MT5 backtest yet. Click "Run MT5 backtest".</div>
+      <div class="note">Same rules as paper trading, long and short, tested on 1-hour candles for the dates shown above. MT5 data comes from your demo account. Past results do not promise future profit.</div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="row" style="margin-bottom:8px">
+      <h2 style="margin:0">Strategy validation (out-of-sample and costs)</h2>
+      <span class="spacer"></span>
+      <span class="muted" id="validationPeriod"></span>
+    </div>
+    <div id="validationBody" class="empty">No validation yet. Run python app/validation.py</div>
+    <div class="note">MT5 data split 70% in-sample and 30% out-of-sample. Out-of-sample runs use prices the rules did not train on. Edge means the out-of-sample return after default fees and costs is positive and beats buy and hold. Cost scenarios change spread, slippage and short financing; fees stay fixed. Run <code>python app/validation.py</code> to refresh.</div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="row" style="margin-bottom:8px">
+      <h2 style="margin:0">Trade history</h2>
+      <span class="spacer"></span>
+      <button id="tradeCsvBtn" class="btn light" disabled title="Download trade history as a CSV file">Export trade history CSV</button>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Time</th><th>Symbol</th><th>Trade</th><th class="num">Price</th><th class="num">Amount (USD)</th><th class="num">Profit / loss</th><th>Reason</th></tr></thead>
+        <tbody id="tradeBody"><tr><td colspan="7" class="empty">No trades yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h2>Activity log (what the app does)</h2>
+    <div class="logs" id="logs">No activity yet.</div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const money = (v, d = 2) => (v === null || v === undefined ? "-" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
+const price = (v) => (v === null || v === undefined ? "-" : Number(v).toLocaleString("en-US", { maximumFractionDigits: v >= 100 ? 2 : v >= 1 ? 4 : 6 }));
+const signCls = (v) => (v > 0 ? "pos" : v < 0 ? "neg" : "");
+const signed = (v, d = 2) => (v > 0 ? "+" : "") + money(v, d);
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+let lastState = null;
+let chartSymbol = null;
+let chartData = null;
+let chartGeom = null;
+let prevPrice = {};
+
+function selectSymbol(sym) {
+  chartSymbol = sym;
+  document.querySelectorAll(".sym-btn").forEach(b => b.classList.toggle("active", b.dataset.sym === sym));
+  document.querySelectorAll("#marketBody tr").forEach(r => r.classList.toggle("selected", r.dataset.sym === sym));
+  loadChart();
+}
+
+function renderSymbols(symbols) {
+  const box = $("symBtns");
+  if (box.childElementCount !== symbols.length) {
+    box.innerHTML = symbols.map(s => `<button class="sym-btn" data-sym="${esc(s)}">${esc(s)}</button>`).join("");
+    box.querySelectorAll(".sym-btn").forEach(b => b.addEventListener("click", () => selectSymbol(b.dataset.sym)));
+  }
+  if (!chartSymbol && symbols.length) selectSymbol(symbols[0]);
+  box.querySelectorAll(".sym-btn").forEach(b => b.classList.toggle("active", b.dataset.sym === chartSymbol));
+}
+
+function render(s) {
+  lastState = s;
+  $("modePill").textContent = s.effective_live ? "LIVE" : "PAPER";
+  $("modePill").className = "pill " + (s.effective_live ? "live" : "paper");
+  $("liveWarn").style.display = (s.mode === "live" && !s.live_ready) ? "" : "none";
+  $("updated").textContent = s.last_cycle ? "Last scan: " + s.last_cycle + " (every " + s.cycle_seconds + " s)" : "First scan running...";
+  const err = s.last_error || "";
+  $("errorBanner").style.display = err ? "block" : "none";
+  $("errorBanner").textContent = err ? "Data problem: " + err + " The app will try again next scan." : "";
+  const paused = !!s.paused;
+  $("pauseBanner").style.display = paused ? "block" : "none";
+  $("pauseBanner").textContent = paused ? "Trading is paused by the kill switch. All paper positions are closed. Click Resume trading to start again." : "";
+  $("killBtn").textContent = paused ? "Resume trading" : "Stop trading + close paper positions";
+  $("liveBtn").textContent = s.effective_live ? "Switch to paper mode" : "Enable live mode";
+
+  const mt = s.mt5 || {};
+  const mt5Pill = $("mt5Pill");
+  if (mt.enabled) {
+    mt5Pill.style.display = "";
+    if (mt.connected) {
+      const acct = mt.account || {};
+      mt5Pill.className = "pill ok";
+      mt5Pill.textContent = "MT5: " + (acct.server || "connected") + (acct.login ? " " + acct.login : "") + (acct.demo === false ? "" : " (demo)");
+      mt5Pill.title = "MT5 is connected. Data only. Trades stay in paper mode.";
+    } else {
+      mt5Pill.className = "pill stopped";
+      mt5Pill.textContent = "MT5: not connected";
+      mt5Pill.title = mt.error || "Open MT5 and log in to the demo account.";
+    }
+  } else {
+    mt5Pill.style.display = "none";
+  }
+
+  $("equity").textContent = money(s.equity);
+  $("equitySub").textContent = "Start: " + money(s.starting_balance) + " USD";
+  $("pnl").textContent = signed(s.total_pnl);
+  $("pnl").className = "value " + signCls(s.total_pnl);
+  $("pnlSub").textContent = signed(s.total_pnl_pct) + "% since start";
+  $("cash").textContent = money(s.cash);
+  $("exposure").textContent = money(s.exposure);
+  $("exposure").className = "value " + (s.exposure_pct > s.config.max_exposure_pct ? "neg" : "");
+  $("exposureSub").textContent = money(s.exposure_pct) + "% of equity (limit " + s.config.max_exposure_pct + "%)";
+  $("rulesLine").textContent = "1h candles. Buy: EMA9 crosses above EMA21 while EMA21 is above EMA50. Sell: EMA9 crosses below EMA21, RSI below 45, -" + s.config.stop_loss_pct + "% stop, or +" + s.config.take_profit_pct + "% target.";
+
+  renderLiveGate(s.live_gate);
+  renderWeekly(s.weekly, s.forward, s.live_gate);
+  renderSymbols(s.config.symbols || []);
+  renderHealth(s.health);
+  renderSignals(s);
+  renderForward(s.forward);
+  renderShadow(s.shadow, s.shadow_feed);
+  $("tradeCsvBtn").disabled = !s.trades || !s.trades.length;
+  $("forwardCsvBtn").disabled = !s.forward;
+
+  const mb = $("marketBody");
+  if (!s.analysis || !s.analysis.length) {
+    mb.innerHTML = '<tr><td colspan="9" class="empty">Waiting for the first scan...</td></tr>';
+  } else {
+    mb.innerHTML = s.analysis.map(a => {
+      const cls = a.signal === "BUY" ? "buy" : a.signal === "SELL" ? "sell" : "hold";
+      const plat = a.platform === "mt5" ? "mt5" : "binance";
+      const platName = plat === "mt5" ? "MT5" : "Binance";
+      const old = prevPrice[a.symbol];
+      let flash = "";
+      if (old != null && a.price != null && a.price !== old) flash = a.price > old ? " flash-up" : " flash-down";
+      if (a.price != null) prevPrice[a.symbol] = a.price;
+      return `<tr class="clickable${a.symbol === chartSymbol ? " selected" : ""}" data-sym="${esc(a.symbol)}">
+        <td><span class="tag ${plat}">${platName}</span></td>
+        <td><b>${esc(a.symbol)}</b>${s.positions.some(p => p.symbol === a.symbol) ? ' <span class="tag buy">HELD</span>' : ""}</td>
+        <td class="num${flash}">${price(a.price)}</td>
+        <td><span class="tag ${cls}">${esc(a.signal)}</span></td>
+        <td class="num">${a.rsi === null ? "-" : money(a.rsi, 1)}</td>
+        <td class="num">${price(a.ema9)}</td>
+        <td class="num">${price(a.ema21)}</td>
+        <td class="num">${price(a.ema50)}</td>
+        <td class="reason">${esc(a.error ? "Data error: " + a.error : a.reason)}</td>
+      </tr>`;
+    }).join("");
+    mb.querySelectorAll("tr.clickable").forEach(r => r.addEventListener("click", () => selectSymbol(r.dataset.sym)));
+  }
+
+  const pb = $("posBody");
+  if (!s.positions.length) {
+    pb.innerHTML = '<tr><td colspan="7" class="empty">No open positions.</td></tr>';
+  } else {
+    pb.innerHTML = s.positions.map(p => `<tr>
+      <td><b>${esc(p.symbol)}</b></td>
+      <td><span class="tag ${p.side === "short" ? "sell" : "buy"}">${p.side === "short" ? "SHORT" : "LONG"}</span></td>
+      <td class="num">${price(p.qty)}</td>
+      <td class="num">${price(p.entry_price)}</td>
+      <td class="num">${price(p.price)}</td>
+      <td class="num">${money(p.value)}</td>
+      <td class="num ${signCls(p.pnl)}">${signed(p.pnl)} (${signed(p.pnl_pct)}%)</td>
+    </tr>`).join("");
+  }
+
+  const tb = $("tradeBody");
+  if (!s.trades.length) {
+    tb.innerHTML = '<tr><td colspan="7" class="empty">No trades yet.</td></tr>';
+  } else {
+    tb.innerHTML = s.trades.map(t => {
+      const label = t.label || (t.pnl === null
+        ? (t.side === "BUY" ? "OPEN LONG" : "OPEN SHORT")
+        : (t.side === "BUY" ? "COVER SHORT" : "CLOSE LONG"));
+      const posCls = label.includes("SHORT") ? "sell" : "buy";
+      return `<tr>
+      <td>${esc(t.time)}</td>
+      <td><b>${esc(t.symbol)}</b></td>
+      <td><span class="tag ${t.side === "BUY" ? "buy" : "sell"}">${esc(t.side)}</span> <span class="tag ${posCls}">${esc(label)}</span></td>
+      <td class="num">${price(t.price)}</td>
+      <td class="num">${money(t.quote)}</td>
+      <td class="num ${t.pnl === null ? "" : signCls(t.pnl)}">${t.pnl === null ? "-" : signed(t.pnl)}</td>
+      <td class="reason">${esc(t.reason)}</td>
+    </tr>`;
+    }).join("");
+  }
+
+  $("logs").textContent = s.logs && s.logs.length ? s.logs.slice().reverse().join("\n") : "No activity yet.";
+  renderBacktest(s.backtest, "binance");
+  renderBacktest(s.backtest_mt5, "mt5");
+  renderValidation(s.validation);
+}
+
+function renderLiveGate(g) {
+  const el = $("liveGateBody");
+  const tag = $("liveGateTag");
+  if (!g || !g.checks) {
+    el.className = "empty";
+    el.textContent = "Waiting for the first scan...";
+    tag.className = "tag hold";
+    tag.textContent = "CHECKING";
+    return;
+  }
+  el.className = "";
+  tag.className = "tag " + (g.ok ? "buy" : "hold");
+  tag.textContent = g.ok ? "READY FOR CONFIRMATION" : "BLOCKED (" + g.passed + "/" + g.total + ")";
+  const manual = (g.checks || []).find(c => c.key === "broker_costs");
+  $("gateAckBtn").style.display = (manual && !manual.pass) ? "" : "none";
+  el.innerHTML = `<ul class="checklist">` + g.checks.map(c => {
+    const id = "gate_" + c.key;
+    return `<li id="${id}"><span class="tag ${c.pass ? "buy" : "hold"}">${c.pass ? "PASS" : "WAIT"}</span><span>${esc(c.text)} <span class="muted">${esc(c.note)}</span></span></li>`;
+  }).join("") + `</ul>`;
+}
+
+function renderWeekly(w, f, gate) {
+  const el = $("weeklyBody");
+  if (!w) { el.className = "empty"; el.textContent = "Waiting for the first scan..."; return; }
+  el.className = "";
+  let status = { tag: "NO TEST", cls: "hold", note: "No forward test exists yet." };
+  if (f) {
+    const passed = f.checklist_passed || 0;
+    const total = f.checklist_total || 0;
+    const manual = f.checklist_manual || 0;
+    const broker = ((gate && gate.checks) || []).find(c => c.key === "broker_costs");
+    const manualDone = manual === 0 || !!(broker && broker.pass);
+    const autoNote = passed + " of " + total + " automatic checks pass.";
+    if (!f.rules_match) {
+      status = { tag: "RULE CHANGED", cls: "sell", note: "Locked rules changed. Start a new forward test." };
+    } else if (total && passed === total && manualDone) {
+      status = { tag: "MET", cls: "buy", note: autoNote + (manual ? " Manual check done." : "") };
+    } else if (total && passed === total) {
+      status = { tag: "NOT YET", cls: "hold", note: autoNote + " Manual broker cost check still open." };
+    } else {
+      status = { tag: "NOT YET", cls: "hold", note: autoNote + (manual && !manualDone ? " Manual broker cost check still open." : "") };
+    }
+  }
+  $("weeklyPeriod").textContent = "Last 7 days since " + w.since;
+  el.innerHTML = `
+    <div class="metrics">
+      <div class="metric"><div class="k">Closed trades</div><div class="v">${esc(w.closed_trades)}</div></div>
+      <div class="metric"><div class="k">Wins / losses</div><div class="v"><span class="pos">${esc(w.wins)}</span> / <span class="neg">${esc(w.losses)}</span></div></div>
+      <div class="metric"><div class="k">Fees paid</div><div class="v">${money(w.fees_usd)}</div></div>
+      <div class="metric"><div class="k">Spread, slippage + financing</div><div class="v">${money(w.costs_usd)}</div></div>
+      <div class="metric"><div class="k">Open positions now</div><div class="v">${esc(w.open_positions)}</div></div>
+      <div class="metric"><div class="k">Forward test checklist</div><div class="v" style="font-size:15px"><span class="tag ${status.cls}">${esc(status.tag)}</span></div><div class="muted" style="font-size:12px;margin-top:4px">${esc(status.note)}</div></div>
+    </div>`;
+}
+
+function renderSignals(s) {
+  const sb = $("signalsBody");
+  const all = s.signals || [];
+  const mt5 = all.filter(a => a.platform === "mt5");
+  const rows = mt5.length ? mt5 : all;
+  if (!rows.length) {
+    sb.innerHTML = '<tr><td colspan="7" class="empty">Waiting for the first scan...</td></tr>';
+    return;
+  }
+  sb.innerHTML = rows.map(a => {
+    const cls = a.action === "BUY" ? "buy" : a.action === "SELL" ? "sell" : "hold";
+    return `<tr>
+      <td><b>${esc(a.symbol)}</b></td>
+      <td><span class="tag ${cls}">${esc(a.action)}</span></td>
+      <td class="num">${price(a.price)}</td>
+      <td class="num${a.stop != null ? " neg" : ""}">${price(a.stop)}</td>
+      <td class="num${a.take != null ? " pos" : ""}">${price(a.take)}</td>
+      <td class="num">${a.size_usd > 0 ? money(a.size_usd) : "-"}</td>
+      <td class="reason">${esc(a.error ? "Data error: " + a.error : a.detail + ". " + a.reason)}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderHealth(h) {
+  const tb = $("healthBody");
+  const hb = $("healthBanner");
+  if (!h || !h.sources) {
+    tb.innerHTML = '<tr><td colspan="5" class="empty">Waiting for the first scan...</td></tr>';
+    hb.style.display = "none";
+    return;
+  }
+  const labels = { ok: ["OK", "buy"], warning: ["WARN", "hold"], stale: ["OLD DATA", "sell"], error: ["ERROR", "sell"], waiting: ["WAITING", "hold"], disabled: ["OFF", "hold"] };
+  tb.innerHTML = ["binance", "mt5"].map(src => {
+    const i = (h.sources || {})[src];
+    if (!i) return "";
+    const lab = labels[i.status] || [String(i.status || "?").toUpperCase(), "hold"];
+    let candleTxt = i.latest_candle || "-";
+    if (i.candle_stale) candleTxt += ` (${i.stale_candle_count} old)`;
+    const errTxt = i.last_error ? i.last_error + (i.last_error_time ? " (" + i.last_error_time + ")" : "") : "None";
+    return `<tr>
+      <td><b>${esc(i.name || src)}</b></td>
+      <td><span class="tag ${lab[1]}">${esc(lab[0])}</span></td>
+      <td class="num">${i.last_update ? esc(i.last_update) : "-"}</td>
+      <td class="num">${esc(candleTxt)}</td>
+      <td class="reason">${esc(errTxt)}</td>
+    </tr>`;
+  }).join("");
+  const warnings = h.warnings || [];
+  hb.style.display = warnings.length ? "block" : "none";
+  hb.textContent = warnings.length ? "Data warning: " + warnings.join(" ") : "";
+}
+
+function renderForward(f) {
+  const el = $("forwardBody");
+  if (!f) { el.className = "empty"; el.textContent = "No forward test yet."; return; }
+  el.className = "";
+  const r = f.rules || {};
+  const checks = (f.checklist || []).map(c => {
+    const tag = c.pass === true ? '<span class="tag buy">PASS</span>'
+      : c.pass === false ? '<span class="tag hold">WAIT</span>'
+      : '<span class="tag mt5">CHECK</span>';
+    return `<li>${tag}<span>${esc(c.text)} <span class="muted">${esc(c.note || "")}</span></span></li>`;
+  }).join("");
+  const dd = f.max_drawdown_pct > 0 ? "-" + money(f.max_drawdown_pct, 1) : money(0, 1);
+  el.innerHTML = `
+    <div class="muted">Rules locked on ${esc(f.started_at)} &middot; 1-hour candles &middot; ${money(f.starting_balance)} USD start &middot; only trades opened after the lock count &middot; ${esc(f.symbols_count)} markets</div>
+    ${f.rules_match ? "" : '<div class="banner" style="display:block;margin-top:10px">Rules changed after the lock. This test no longer matches the locked rule. Start a new test before you trust these numbers.</div>'}
+    <div class="metrics">
+      <div class="metric"><div class="k">Rule return</div><div class="v ${signCls(f.return_pct)}">${signed(f.return_pct)}%</div></div>
+      <div class="metric"><div class="k">Buy and hold</div><div class="v ${signCls(f.buy_hold_pct)}">${signed(f.buy_hold_pct)}%</div></div>
+      <div class="metric"><div class="k">Rule minus buy and hold</div><div class="v ${signCls(f.diff_pct)}">${signed(f.diff_pct)}%</div></div>
+      <div class="metric"><div class="k">Closed forward trades</div><div class="v">${f.closed_trades} &middot; ${f.wins} wins (${money(f.win_rate, 1)}%)</div></div>
+      <div class="metric"><div class="k">Open forward positions</div><div class="v">${f.open_positions}</div></div>
+      <div class="metric"><div class="k">Max drop</div><div class="v ${f.max_drawdown_pct > 0 ? "neg" : ""}">${dd}%</div></div>
+    </div>
+    <div class="muted" style="margin-top:10px;font-size:12px">Profit so far: ${signed(f.total_pnl)} USD (closed ${signed(f.realized_pnl)}, open ${signed(f.open_pnl)}) &middot; cash ${money(f.cash)} USD &middot; fees ${money(f.fees_paid)} USD &middot; ${esc(f.trade_count)} trades &middot; day ${Math.floor(f.days)}</div>
+    <div class="muted" style="margin-top:8px;font-size:12px">Locked rule: BUY on ${esc(r.buy)}. SELL on ${esc(r.sell)}. Exit on ${esc(r.exit)}. Stop ${esc(r.stop_loss_pct)}%, target ${esc(r.take_profit_pct)}%, cooldown ${esc(r.cooldown_bars)} bars, ${esc(r.per_trade_pct)}% per trade, max ${esc(r.max_exposure_pct)}% at risk, ${esc(r.max_positions)} positions. Fees: ${esc(r.fee_pct_binance)}% Binance, ${esc(r.fee_pct_mt5)}% MT5 per side.</div>
+    <div class="muted" style="margin-top:6px;font-size:12px"><b>Cost assumptions (locked with this test):</b> spread ${esc(r.spread_pct)}% (half paid on each fill), slippage ${esc(r.slippage_pct)}% per fill, short financing ${esc(r.short_finance_pct_per_day)}% per day of short value.</div>
+    <div class="muted" style="margin-top:6px;font-size:12px"><b>Effect:</b> each fill gets half the spread plus slippage against you. Short trades pay financing for each day they stay open. Higher values lower the result and can turn more trades into losses. Change them in <code>app/config.json</code> under <code>costs</code>, then restart the app. If you change them after the lock, the warning above shows until you start a new test.</div>
+    <h2 style="margin:14px 0 6px">Before any real money</h2>
+    <ul class="checklist">${checks}</ul>
+    <div class="note">The forward test has its own cash, positions and full trade list. Old paper positions, a paper reset and the kill switch do not change it. Paper fills include fees, spread, slippage and short financing estimates.</div>
+  `;
+}
+
+function utcTime(ms) {
+  if (!ms) return "-";
+  return new Date(ms).toISOString().replace("T", " ").slice(0, 19) + " UTC";
+}
+
+function renderShadow(sh, feed) {
+  const el = $("shadowBody");
+  const csvBtn = $("shadowCsvBtn");
+  const feedEl = $("shadowFeedHealth");
+  if (feedEl) {
+    const f = feed || {};
+    const symbol = f.symbol || "XAUUSD";
+    const interval = f.interval || "5m";
+    const status = f.status || "not checked";
+    const statusText = status === "ok" ? "OK" : status === "error" ? "ERROR" : status.toUpperCase();
+    const color = status === "ok" ? "#2ecc71" : status === "error" ? "#e74c3c" : "#9aa4b2";
+    let text = `Shadow feed: ${esc(symbol)} ${esc(interval)} - ${statusText}`;
+    if (status === "ok") text += ` (${esc(f.rows || 0)} candles, last update ${utcTime(f.last_ok_ms)})`;
+    if (status === "error" && f.last_error) text += ` - ${esc(f.last_error)}`;
+    if (status !== "ok" && f.last_ok_ms) text += ` - last OK ${utcTime(f.last_ok_ms)}`;
+    feedEl.innerHTML = `<span style="color:${color};font-weight:600">${text}</span>`;
+  }
+  if (!sh || !sh.candidates || !sh.candidates.length) {
+    csvBtn.disabled = true;
+    el.className = "empty";
+    el.textContent = "No shadow test yet.";
+    $("shadowPeriod").textContent = "";
+    return;
+  }
+  csvBtn.disabled = false;
+  el.className = "";
+  $("shadowPeriod").textContent = "Started " + sh.started_at + " · " + money(sh.starting_balance) + " USD each";
+  const rows = sh.candidates.map(c => `<tr>
+    <td><b>${esc(c.name)}</b> <span class="tag ${c.side === "short" ? "sell" : c.side === "both" ? "hold" : "buy"}">${c.side === "short" ? "SHORT" : c.side === "both" ? "LONG + SHORT" : "LONG"}</span></td>
+    <td class="reason">${esc(c.rule)}</td>
+    <td class="num ${signCls(c.return_pct)}">${signed(c.return_pct)}%</td>
+    <td class="num">${esc(c.closed_trades)}</td>
+    <td class="num">${esc(c.wins)} (${money(c.win_rate, 1)}%)</td>
+    <td class="num">${esc(c.open_positions)}</td>
+    <td class="num">${money(c.fees_paid)}</td>
+    <td class="num">${money(c.costs_paid)}</td>
+  </tr>`).join("");
+  el.innerHTML = `<div class="scroll">
+    <table>
+      <thead><tr><th>Candidate</th><th>Rule</th><th class="num">Return</th><th class="num">Closed trades</th><th class="num">Wins</th><th class="num">Open positions</th><th class="num">Fees USD</th><th class="num">Other costs USD</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+function renderBacktest(bt, platform) {
+  const mt5 = platform === "mt5";
+  const el = $(mt5 ? "btMt5Body" : "btBody");
+  const btn = $(mt5 ? "backtestMt5Btn" : "backtestBtn");
+  const csvBtn = $(mt5 ? "btMt5CsvBtn" : "btCsvBtn");
+  csvBtn.disabled = true;
+  const idle = mt5 ? 'No MT5 backtest yet. Click "Run MT5 backtest".' : 'No backtest yet. Click "Run backtest".';
+  if (!bt) { el.className = "empty"; el.textContent = idle; return; }
+  if (bt.running) {
+    btn.disabled = true; btn.textContent = mt5 ? "MT5 backtest running..." : "Backtest running...";
+    el.className = "empty"; el.textContent = mt5 ? "Reading past candles from MT5 and testing the rules." : "Downloading past candles and testing the rules. This can take 10-30 seconds.";
+    return;
+  }
+  btn.disabled = false; btn.textContent = mt5 ? "Run MT5 backtest" : "Run backtest";
+  if (bt.error) { el.className = "empty"; el.textContent = "Backtest failed: " + bt.error; return; }
+  const r = bt.result;
+  if (!r) { el.className = "empty"; el.textContent = idle; return; }
+  csvBtn.disabled = false;
+  el.className = "";
+  const cls = (v) => (v > 0 ? "pos" : v < 0 ? "neg" : "");
+  const hasSplit = r.long_trades !== undefined;
+  const splitLine = hasSplit ? ` &middot; ${esc(r.long_trades)} long, ${esc(r.short_trades)} short` : "";
+  const splitTiles = hasSplit ? `
+      <div class="metric"><div class="k">Long trades P&amp;L</div><div class="v ${cls(r.long_pnl)}">${signed(r.long_pnl)}</div></div>
+      <div class="metric"><div class="k">Short trades P&amp;L</div><div class="v ${cls(r.short_pnl)}">${signed(r.short_pnl)}</div></div>
+      <div class="metric"><div class="k">Fees paid</div><div class="v">${money(r.fees_usd)}</div></div>` : "";
+  const c = r.costs || null;
+  const totalCost = (r.fees_usd || 0) + (r.spread_slippage_usd || 0) + (r.short_finance_usd || 0);
+  const costLine = r.spread_slippage_usd !== undefined
+    ? `<div class="muted" style="margin-top:8px;font-size:12px">Costs paid: total ${money(totalCost)} = fees ${money(r.fees_usd)} + spread and slippage ${money(r.spread_slippage_usd)} + short financing ${money(r.short_finance_usd)}</div>` : "";
+  const costAssumptions = c
+    ? `<div class="muted" style="margin-top:6px;font-size:12px"><b>Cost assumptions:</b> spread ${esc(c.spread_pct)}% (half paid on each fill), slippage ${esc(c.slippage_pct)}% per fill, short financing ${esc(c.short_finance_pct_per_day)}% per day of short value.</div>
+    <div class="muted" style="margin-top:6px;font-size:12px"><b>Effect:</b> each fill gets half the spread plus slippage against you. Short trades pay financing for each day they stay open. Higher values lower the result and can turn more trades into losses. Change them in <code>app/config.json</code> under <code>costs</code>, then restart the app and run the backtest again.</div>`
+    : `<div class="muted" style="margin-top:6px;font-size:12px">Cost assumptions were not saved in this old result. Run the backtest again to see them.</div>`;
+  function statTable(title, keyName, keyLabel, rows) {
+    if (!Array.isArray(rows) || !rows.length) return "";
+    const body = rows.map(x => `<tr>
+      <td><b>${esc(x[keyName])}</b></td>
+      <td class="num">${esc(x.trades)}</td>
+      <td class="num">${esc(x.wins)} (${money(x.win_rate, 1)}%)</td>
+      <td class="num ${signCls(x.pnl)}">${signed(x.pnl)}</td>
+      <td class="num">${money(x.fees_usd)}</td>
+      <td class="num">${money(x.spread_slippage_usd)}</td>
+      <td class="num">${money(x.short_finance_usd)}</td>
+    </tr>`).join("");
+    return `<div class="label" style="margin-top:12px">${esc(title)}</div>
+      <div class="scroll" style="margin-top:6px">
+        <table>
+          <thead><tr><th>${esc(keyLabel)}</th><th class="num">Trades</th><th class="num">Wins</th><th class="num">Profit / loss USD</th><th class="num">Fees</th><th class="num">Spread + slippage</th><th class="num">Short financing</th></tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>`;
+  }
+  const symStats = statTable("By symbol (closed trades, worst first)", "symbol", "Symbol", r.symbol_stats);
+  const yearStats = statTable("By year (closed trades, by exit date)", "year", "Year", r.year_stats);
+  const breakdown = (symStats || yearStats)
+    ? `${symStats}${yearStats}<div class="muted" style="margin-top:6px;font-size:12px">Open positions at the end count in the total result, but not in these tables.</div>`
+    : "";
+  el.innerHTML = `
+    <div class="muted">${esc(r.period)} &middot; ${esc(r.interval)} candles &middot; ${esc(r.trades)} closed trades${splitLine} &middot; ${esc((r.symbols || []).join(", "))}</div>
+    <div class="metrics">
+      <div class="metric"><div class="k">Return</div><div class="v ${cls(r.return_pct)}">${signed(r.return_pct)}%</div></div>
+      <div class="metric"><div class="k">Buy and hold</div><div class="v ${cls(r.buy_hold_pct)}">${signed(r.buy_hold_pct)}%</div></div>
+      <div class="metric"><div class="k">Win rate</div><div class="v">${money(r.win_rate, 1)}%</div></div>
+      <div class="metric"><div class="k">Max drop</div><div class="v neg">-${money(r.max_drawdown_pct, 1)}%</div></div>
+      <div class="metric"><div class="k">End balance</div><div class="v">${money(r.final_balance)}</div></div>
+      <div class="metric"><div class="k">Wins / trades</div><div class="v">${r.wins} / ${r.trades}</div></div>${splitTiles}
+    </div>${costLine}${costAssumptions}${breakdown}`;
+}
+
+function renderValidation(v) {
+  const el = $("validationBody");
+  if (!v || !v.rules || !v.rules.length) {
+    el.className = "empty";
+    el.textContent = "No validation yet. Run python app/validation.py";
+    $("validationPeriod").textContent = "";
+    return;
+  }
+  el.className = "";
+  $("validationPeriod").textContent = "Split " + v.split_at + " · In-sample " + v.in_sample_period + " · Out-of-sample " + v.out_of_sample_period;
+  const scenarios = v.cost_scenarios || [];
+  const scenarioLine = scenarios.map(s => `${esc(s.label)}: spread ${esc(s.costs.spread_pct)}%, slippage ${esc(s.costs.slippage_pct)}%, financing ${esc(s.costs.short_finance_pct_per_day)}%/day`).join(" · ");
+  const rows = v.rules.map(r => {
+    const ins = r.in_sample || {};
+    const oos = r.out_of_sample || {};
+    const costCells = scenarios.map(s => {
+      const row = (r.cost_stress || []).find(x => x.multiplier === s.multiplier) || {};
+      return `<td class="num ${signCls(row.return_pct)}">${signed(row.return_pct)}%</td>`;
+    }).join("");
+    return `<tr>
+      <td><b>${esc(r.name)}</b><div class="muted" style="font-size:11px">${esc(r.rule)}</div></td>
+      <td class="num ${signCls(ins.return_pct)}">${signed(ins.return_pct)}%</td>
+      <td class="num ${signCls(oos.return_pct)}">${signed(oos.return_pct)}%</td>
+      <td class="num ${signCls(oos.buy_hold_pct)}">${signed(oos.buy_hold_pct)}%</td>
+      <td class="num">${esc(oos.trades)} (${money(oos.win_rate, 1)}%)</td>
+      <td class="num neg">-${money(oos.max_drawdown_pct, 1)}%</td>${costCells}
+      <td><span class="tag ${r.edge ? "buy" : "hold"}">${esc(r.verdict)}</span></td>
+    </tr>`;
+  }).join("");
+  const costHeaders = scenarios.map(s => `<th class="num">${esc(s.label)} costs</th>`).join("");
+  el.innerHTML = `<div class="scroll">
+    <table>
+      <thead><tr><th>Rule</th><th class="num">In-sample return</th><th class="num">Out-of-sample return</th><th class="num">OOS buy and hold</th><th class="num">OOS trades (win rate)</th><th class="num">OOS max drop</th>${costHeaders}<th>Verdict</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>
+  <div class="muted" style="margin-top:6px;font-size:12px"><b>Cost scenarios (out-of-sample):</b> ${scenarioLine}. Fees stay fixed. Any rule with an edge: <b>${v.any_edge ? "YES" : "NO"}</b>.</div>`;
+}
+
+function fmtTime(ms) {
+  const d = new Date(ms);
+  const p2 = (n) => String(n).padStart(2, "0");
+  return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+}
+
+function drawChart() {
+  const cv = $("chart");
+  const wrap = cv.parentElement;
+  const cssW = Math.max(320, wrap.clientWidth);
+  const cssH = 360;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(cssW * dpr);
+  cv.height = Math.round(cssH * dpr);
+  cv.style.height = cssH + "px";
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+  const data = chartData;
+  if (data && data.error) {
+    ctx.fillStyle = "#f1c40f"; ctx.font = "14px Segoe UI";
+    ctx.fillText(String(data.symbol || "") + ": " + String(data.error), 20, 30);
+    ctx.fillStyle = "#8b96ad"; ctx.font = "12px Segoe UI";
+    ctx.fillText("The chart loads when data is ready. Trades stay in paper mode.", 20, 52);
+    chartGeom = null;
+    $("chartInfo").textContent = String(data.symbol || "") + " · no data";
+    return;
+  }
+  if (!data || !data.candles || !data.candles.length) {
+    ctx.fillStyle = "#8b96ad"; ctx.font = "14px Segoe UI";
+    ctx.fillText("Loading chart...", 20, 30);
+    return;
+  }
+  const c = data.candles;
+  const padL = 10, padR = 64, padT = 14, padB = 26;
+  const plotW = cssW - padL - padR, plotH = cssH - padT - padB;
+  let lo = Infinity, hi = -Infinity;
+  for (const k of c) {
+    lo = Math.min(lo, k.l, k.e9, k.e21, k.e50);
+    hi = Math.max(hi, k.h, k.e9, k.e21, k.e50);
+  }
+  if (data.position) { lo = Math.min(lo, data.position.stop); hi = Math.max(hi, data.position.take); }
+  const span = (hi - lo) || 1;
+  lo -= span * 0.05; hi += span * 0.05;
+  const y = (p) => padT + (hi - p) / (hi - lo) * plotH;
+  const n = c.length;
+  const step = plotW / n;
+  const x = (i) => padL + (i + 0.5) * step;
+
+  ctx.lineWidth = 1;
+  ctx.font = "11px Segoe UI";
+  for (let g = 0; g <= 4; g++) {
+    const py = padT + plotH * g / 4;
+    const val = hi - (hi - lo) * g / 4;
+    ctx.strokeStyle = "#1e2740";
+    ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
+    ctx.fillStyle = "#8b96ad";
+    ctx.fillText(price(val), padL + plotW + 6, py + 4);
+  }
+  const labelEvery = Math.max(1, Math.floor(n / 6));
+  for (let i = 0; i < n; i += labelEvery) {
+    ctx.fillStyle = "#8b96ad";
+    ctx.fillText(fmtTime(c[i].t), x(i) - 18, cssH - 8);
+  }
+
+  const bw = Math.max(1, Math.min(9, step * 0.62));
+  for (let i = 0; i < n; i++) {
+    const k = c[i];
+    const up = k.c >= k.o;
+    ctx.strokeStyle = up ? "#2ecc71" : "#e74c3c";
+    ctx.fillStyle = up ? "#2ecc71" : "#e74c3c";
+    ctx.beginPath(); ctx.moveTo(x(i), y(k.h)); ctx.lineTo(x(i), y(k.l)); ctx.stroke();
+    const top = y(Math.max(k.o, k.c)), bot = y(Math.min(k.o, k.c));
+    ctx.fillRect(x(i) - bw / 2, top, bw, Math.max(1, bot - top));
+  }
+
+  const lines = [["e9", "#f1c40f"], ["e21", "#4aa3ff"], ["e50", "#c084fc"]];
+  for (const [key, color] of lines) {
+    ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath();
+    c.forEach((k, i) => { const px = x(i), py = y(k[key]); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+    ctx.stroke();
+  }
+
+  if (data.position) {
+    const marks = [[data.position.entry, "#e6ebf5", "entry"], [data.position.stop, "#e74c3c", "stop"], [data.position.take, "#2ecc71", "target"]];
+    ctx.setLineDash([5, 4]);
+    for (const [p, color, name] of marks) {
+      const py = y(p);
+      ctx.strokeStyle = color; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
+      ctx.fillStyle = color; ctx.font = "10px Segoe UI";
+      ctx.fillText(name + " " + price(p), padL + 4, py - 4);
+    }
+    ctx.setLineDash([]);
+  }
+
+  const intervalMs = { "1m": 60000, "5m": 300000, "15m": 900000, "1h": 3600000, "4h": 14400000 }[data.interval] || 3600000;
+  function idxForTime(ms) {
+    for (let i = n - 1; i >= 0; i--) if (c[i].t <= ms) return i;
+    return -1;
+  }
+  for (const t of data.trades || []) {
+    const ms = Date.parse(String(t.time).replace(" UTC", "Z").replace(" ", "T"));
+    const i = idxForTime(ms);
+    if (i < 0) continue;
+    const k = c[i];
+    const px = x(i);
+    if (t.side === "BUY") {
+      const py = y(k.l) + 10;
+      ctx.fillStyle = "#2ecc71";
+      ctx.beginPath(); ctx.moveTo(px, py - 9); ctx.lineTo(px - 6, py); ctx.lineTo(px + 6, py); ctx.closePath(); ctx.fill();
+    } else {
+      const py = y(k.h) - 10;
+      ctx.fillStyle = "#ff6b6b";
+      ctx.beginPath(); ctx.moveTo(px, py + 9); ctx.lineTo(px - 6, py); ctx.lineTo(px + 6, py); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  const last = c[n - 1];
+  const lastY = y(last.c);
+  ctx.strokeStyle = "rgba(230,235,245,0.35)";
+  ctx.setLineDash([2, 3]);
+  ctx.beginPath(); ctx.moveTo(padL, lastY); ctx.lineTo(padL + plotW, lastY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = last.c >= last.o ? "#2ecc71" : "#e74c3c";
+  ctx.fillRect(padL + plotW + 2, lastY - 9, padR - 4, 18);
+  ctx.fillStyle = "#0b1018"; ctx.font = "bold 11px Segoe UI";
+  ctx.fillText(price(last.c), padL + plotW + 6, lastY + 4);
+
+  chartGeom = { padL, step, n, c };
+  const sig = (lastState && lastState.analysis || []).find(a => a.symbol === data.symbol);
+  const platName = data.platform === "mt5" ? "MT5" : "Binance";
+  $("chartInfo").textContent = data.symbol + " · " + platName + " · " + data.interval + (sig && sig.rsi !== null ? " · " + sig.signal + " · RSI " + money(sig.rsi, 1) : "");
+}
+
+function showTip(ev) {
+  const g = chartGeom, tip = $("chartTip");
+  if (!g) return;
+  const rect = $("chart").getBoundingClientRect();
+  const mx = ev.clientX - rect.left;
+  const i = Math.floor((mx - g.padL) / g.step);
+  if (i < 0 || i >= g.n) { tip.style.display = "none"; return; }
+  const k = g.c[i];
+  tip.style.display = "block";
+  tip.innerHTML = "<b>" + fmtTime(k.t) + "</b><br>O " + price(k.o) + "  H " + price(k.h) + "<br>L " + price(k.l) + "  C " + price(k.c) + "<br>RSI " + k.r.toFixed(1);
+  const left = Math.min(rect.width - 150, Math.max(4, mx + 12));
+  tip.style.left = left + "px";
+  tip.style.top = "12px";
+}
+
+function setLive(ok) {
+  $("liveDot").className = "live-dot" + (ok ? "" : " off");
+  $("liveText").textContent = ok ? "LIVE" : "OFFLINE";
+}
+
+function showLiveMsg(text, kind) {
+  const el = $("liveMsg");
+  el.textContent = text || "";
+  if (!text) { el.style.display = "none"; return; }
+  el.style.display = "block";
+  if (kind === "error") {
+    el.style.background = "#3e1c1c"; el.style.borderColor = "#7a3030"; el.style.color = "#ffb3a8";
+  } else if (kind === "ok") {
+    el.style.background = "#143a26"; el.style.borderColor = "#2d6b46"; el.style.color = "#9df0bd";
+  } else {
+    el.style.background = "#3b2c16"; el.style.borderColor = "#8a6a24"; el.style.color = "#ffd97a";
+  }
+}
+
+async function loadChart() {
+  if (!chartSymbol) return;
+  const sym = chartSymbol;
+  try {
+    const res = await fetch("/api/chart?symbol=" + encodeURIComponent(sym), { cache: "no-store" });
+    const data = await res.json().catch(() => ({ error: "no data" }));
+    if (chartSymbol !== sym) return;
+    if (!res.ok && !data.error) data.error = "no data";
+    chartData = data.error ? { symbol: sym, error: data.error, candles: [] } : data;
+    drawChart();
+  } catch (e) { /* keep old chart */ }
+}
+
+async function refresh() {
+  try {
+    const res = await fetch("/api/state", { cache: "no-store" });
+    render(await res.json());
+    setLive(true);
+  } catch (e) {
+    setLive(false);
+    $("updated").textContent = "Cannot reach the app. Is the server running?";
+  }
+  loadChart();
+}
+
+$("chart").addEventListener("mousemove", showTip);
+$("chart").addEventListener("mouseleave", () => { $("chartTip").style.display = "none"; });
+window.addEventListener("resize", drawChart);
+
+function downloadCsv(url) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+$("gateAckBtn").addEventListener("click", async () => {
+  if (!confirm("Confirm you checked your broker's real spread, swap and fee rates against the app costs.")) return;
+  const res = await fetch("/api/gate_ack", { method: "POST" });
+  const data = await res.json().catch(() => ({}));
+  if (!data.ok) alert(data.error || "Could not mark the broker cost check done");
+  refresh();
+});
+
+$("tradeCsvBtn").addEventListener("click", () => downloadCsv("/api/export?type=trades"));
+$("forwardCsvBtn").addEventListener("click", () => downloadCsv("/api/export?type=forward"));
+$("shadowCsvBtn").addEventListener("click", () => downloadCsv("/api/export?type=shadow"));
+$("shadowRestartBtn").addEventListener("click", async () => {
+  if (!confirm("Restart the shadow paper test with fresh 1,000 USD accounts for each candidate?\nThis deletes only shadow trades and results. The main paper account and locked forward test do not change.")) return;
+  const res = await fetch("/api/shadow_restart", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  const data = await res.json().catch(() => ({}));
+  if (!data.ok) alert(data.error || "Could not restart the shadow test");
+  refresh();
+});
+$("btCsvBtn").addEventListener("click", () => downloadCsv("/api/export?type=backtest&platform=binance"));
+$("btMt5CsvBtn").addEventListener("click", () => downloadCsv("/api/export?type=backtest&platform=mt5"));
+
+$("backtestBtn").addEventListener("click", async () => {
+  $("backtestBtn").disabled = true;
+  await fetch("/api/backtest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ platform: "binance" }) });
+  refresh();
+});
+
+$("backtestMt5Btn").addEventListener("click", async () => {
+  $("backtestMt5Btn").disabled = true;
+  await fetch("/api/backtest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ platform: "mt5" }) });
+  refresh();
+});
+
+$("resetBtn").addEventListener("click", async () => {
+  if (!confirm("Reset the paper account to its starting balance and delete its trades?")) return;
+  const res = await fetch("/api/reset", { method: "POST" });
+  const data = await res.json();
+  if (!data.ok) alert(data.error || "Reset failed");
+  refresh();
+});
+
+$("killBtn").addEventListener("click", async () => {
+  const paused = !!(lastState && lastState.paused);
+  if (!paused && !confirm("Stop trading and close all paper positions now?")) return;
+  const res = await fetch("/api/kill", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: paused ? "resume" : "stop" }) });
+  const data = await res.json().catch(() => ({}));
+  if (!data.ok) alert(data.error || "Kill switch failed");
+  refresh();
+});
+
+$("liveBtn").addEventListener("click", async () => {
+  const live = !!(lastState && lastState.effective_live);
+  if (live) {
+    const openCount = lastState && lastState.positions ? lastState.positions.length : 0;
+    const msg = openCount
+      ? "Live mode has " + openCount + " open position(s). They stay open on Binance and will not be watched in paper mode. Turn off live mode?"
+      : "Turn off live mode and go back to paper mode?";
+    if (!confirm(msg)) return;
+    const res = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enable: false }) });
+    const data = await res.json().catch(() => ({}));
+    if (!data.ok) showLiveMsg(data.error || "Could not switch to paper mode", "error");
+    else showLiveMsg("Live mode is off. Trading is back in paper mode.", "ok");
+    refresh();
+    return;
+  }
+  if (!lastState || !lastState.live_ready) {
+    showLiveMsg("Binance API keys are missing. Add BINANCE_API_KEY and BINANCE_API_SECRET to app/.env, then restart the app. Live mode stays off and paper mode is still active.", "warn");
+    return;
+  }
+  const gate = lastState && lastState.live_gate;
+  if (!gate || !gate.ok) {
+    const failed = ((gate && gate.checks) || []).filter(c => !c.pass)
+      .map(c => c.text + " (" + c.note + ")").join(" ");
+    showLiveMsg("Live mode is blocked by the promotion gate. " + failed, "warn");
+    return;
+  }
+  const typed = prompt("Real Binance spot orders will use real money.\nType exactly: ENABLE LIVE TRADING");
+  if (typed === null) return;
+  const res = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enable: true, confirm: typed }) });
+  const data = await res.json().catch(() => ({}));
+  if (!data.ok) showLiveMsg(data.error || "Live mode was not enabled", "error");
+  else showLiveMsg("Live mode is on. Binance spot orders can now use real money.", "ok");
+  refresh();
+});
+
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

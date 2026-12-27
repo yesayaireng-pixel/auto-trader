@@ -1,0 +1,330 @@
+{
+  "created_at": "2026-12-26 17:19:38 UTC",
+  "platform": "mt5",
+  "symbols": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "XAUUSD"
+  ],
+  "interval": "1h",
+  "period": "2018-12-07 to 2026-12-25",
+  "split_at": "2024-07-25",
+  "in_sample_period": "2018-12-07 to 2024-07-25",
+  "out_of_sample_period": "2024-07-25 to 2026-12-25",
+  "cost_scenarios": [
+    {
+      "multiplier": 0.5,
+      "label": "0.5x",
+      "costs": {
+        "spread_pct": 0.01,
+        "slippage_pct": 0.005,
+        "short_finance_pct_per_day": 0.005
+      }
+    },
+    {
+      "multiplier": 1.0,
+      "label": "1x",
+      "costs": {
+        "spread_pct": 0.02,
+        "slippage_pct": 0.01,
+        "short_finance_pct_per_day": 0.01
+      }
+    },
+    {
+      "multiplier": 2.0,
+      "label": "2x",
+      "costs": {
+        "spread_pct": 0.04,
+        "slippage_pct": 0.02,
+        "short_finance_pct_per_day": 0.02
+      }
+    },
+    {
+      "multiplier": 3.0,
+      "label": "3x",
+      "costs": {
+        "spread_pct": 0.06,
+        "slippage_pct": 0.03,
+        "short_finance_pct_per_day": 0.03
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "main",
+      "name": "Main rule",
+      "rule": "EMA9 crosses EMA21 with EMA21 above EMA50; SELL on cross down or RSI14 below 45. Long and short.",
+      "kind": "main",
+      "in_sample": {
+        "period": "2018-12-07 to 2024-07-25",
+        "return_pct": -9.983557591692227,
+        "buy_hold_pct": 30.927990483330696,
+        "trades": 1232,
+        "wins": 250,
+        "win_rate": 20.29220779220779,
+        "max_drawdown_pct": 10.312539924791343,
+        "final_balance": 900.1644240830777,
+        "fees_usd": 23.455951904514166,
+        "spread_slippage_usd": 23.455829728382263,
+        "short_finance_usd": 30.974914207808208
+      },
+      "out_of_sample": {
+        "period": "2024-07-25 to 2026-12-25",
+        "return_pct": -3.49138110500337,
+        "buy_hold_pct": 14.165680717537473,
+        "trades": 540,
+        "wins": 125,
+        "win_rate": 23.14814814814815,
+        "max_drawdown_pct": 5.338125510168428,
+        "final_balance": 965.0861889499663,
+        "fees_usd": 10.526469510936368,
+        "spread_slippage_usd": 10.526420440267712,
+        "short_finance_usd": 13.182847724110644
+      },
+      "cost_stress": [
+        {
+          "multiplier": 0.5,
+          "label": "0.5x",
+          "return_pct": -2.306104496375042,
+          "trades": 539,
+          "win_rate": 24.489795918367346,
+          "max_drawdown_pct": 4.51505849922879
+        },
+        {
+          "multiplier": 1.0,
+          "label": "1x",
+          "return_pct": -3.49138110500337,
+          "trades": 540,
+          "win_rate": 23.14814814814815,
+          "max_drawdown_pct": 5.338125510168428
+        },
+        {
+          "multiplier": 2.0,
+          "label": "2x",
+          "return_pct": -6.2633271768341725,
+          "trades": 545,
+          "win_rate": 20.0,
+          "max_drawdown_pct": 7.496604879304257
+        },
+        {
+          "multiplier": 3.0,
+          "label": "3x",
+          "return_pct": -8.844891754852119,
+          "trades": 547,
+          "win_rate": 17.915904936014627,
+          "max_drawdown_pct": 9.65959360813843
+        }
+      ],
+      "edge": false,
+      "verdict": "No edge (loses after costs)"
+    },
+    {
+      "id": "rsi_gt_60",
+      "name": "RSI above 60",
+      "rule": "Buy long when RSI14 is above 60. Exit when RSI14 is below 50.",
+      "kind": "shadow_candidate",
+      "in_sample": {
+        "period": "2018-12-07 to 2024-07-25",
+        "return_pct": -6.933685919514028,
+        "buy_hold_pct": 30.927990483330696,
+        "trades": 2568,
+        "wins": 704,
+        "win_rate": 27.41433021806853,
+        "max_drawdown_pct": 7.2171684253409305,
+        "final_balance": 930.6631408048597,
+        "fees_usd": 49.647137799122255,
+        "spread_slippage_usd": 49.64217339308016,
+        "short_finance_usd": 0.0
+      },
+      "out_of_sample": {
+        "period": "2024-07-25 to 2026-12-25",
+        "return_pct": -1.9249651950466729,
+        "buy_hold_pct": 14.165680717537473,
+        "trades": 1083,
+        "wins": 322,
+        "win_rate": 29.732225300092335,
+        "max_drawdown_pct": 2.977613986157213,
+        "final_balance": 980.7503480495333,
+        "fees_usd": 21.65355898281504,
+        "spread_slippage_usd": 21.651388540556443,
+        "short_finance_usd": 0.0
+      },
+      "cost_stress": [
+        {
+          "multiplier": 0.5,
+          "label": "0.5x",
+          "return_pct": -0.8682012095528534,
+          "trades": 1083,
+          "win_rate": 30.378578024007385,
+          "max_drawdown_pct": 2.6194673970602613
+        },
+        {
+          "multiplier": 1.0,
+          "label": "1x",
+          "return_pct": -1.9249651950466729,
+          "trades": 1083,
+          "win_rate": 29.732225300092335,
+          "max_drawdown_pct": 2.977613986157213
+        },
+        {
+          "multiplier": 2.0,
+          "label": "2x",
+          "return_pct": -4.021055573546414,
+          "trades": 1083,
+          "win_rate": 27.0544783010157,
+          "max_drawdown_pct": 4.0214486612934985
+        },
+        {
+          "multiplier": 3.0,
+          "label": "3x",
+          "return_pct": -6.055252949766123,
+          "trades": 1083,
+          "win_rate": 24.653739612188367,
+          "max_drawdown_pct": 6.05149726306866
+        }
+      ],
+      "edge": false,
+      "verdict": "No edge (loses after costs)"
+    },
+    {
+      "id": "ema50_below_ema200",
+      "name": "EMA50 below EMA200",
+      "rule": "Open a short when EMA50 is below EMA200. Exit when EMA50 is above EMA200.",
+      "kind": "shadow_candidate",
+      "in_sample": {
+        "period": "2018-12-07 to 2024-07-25",
+        "return_pct": -5.706890109257881,
+        "buy_hold_pct": 30.927990483330696,
+        "trades": 491,
+        "wins": 113,
+        "win_rate": 23.014256619144604,
+        "max_drawdown_pct": 6.071051015928071,
+        "final_balance": 942.9310989074212,
+        "fees_usd": 9.565650480312614,
+        "spread_slippage_usd": 9.565657218881237,
+        "short_finance_usd": 18.12409881831685
+      },
+      "out_of_sample": {
+        "period": "2024-07-25 to 2026-12-25",
+        "return_pct": -2.6932147768896355,
+        "buy_hold_pct": 14.165680717537473,
+        "trades": 235,
+        "wins": 53,
+        "win_rate": 22.5531914893617,
+        "max_drawdown_pct": 3.7368396025384074,
+        "final_balance": 973.0678522311036,
+        "fees_usd": 4.642642305121741,
+        "spread_slippage_usd": 4.642647723012618,
+        "short_finance_usd": 7.844653106993532
+      },
+      "cost_stress": [
+        {
+          "multiplier": 0.5,
+          "label": "0.5x",
+          "return_pct": -2.123726624850474,
+          "trades": 235,
+          "win_rate": 23.829787234042556,
+          "max_drawdown_pct": 3.2790568987025406
+        },
+        {
+          "multiplier": 1.0,
+          "label": "1x",
+          "return_pct": -2.6932147768896355,
+          "trades": 235,
+          "win_rate": 22.5531914893617,
+          "max_drawdown_pct": 3.7368396025384074
+        },
+        {
+          "multiplier": 2.0,
+          "label": "2x",
+          "return_pct": -3.9592434940706425,
+          "trades": 236,
+          "win_rate": 20.33898305084746,
+          "max_drawdown_pct": 4.686622063760989
+        },
+        {
+          "multiplier": 3.0,
+          "label": "3x",
+          "return_pct": -5.155406345772917,
+          "trades": 237,
+          "win_rate": 17.72151898734177,
+          "max_drawdown_pct": 5.760482859709236
+        }
+      ],
+      "edge": false,
+      "verdict": "No edge (loses after costs)"
+    },
+    {
+      "id": "rsi_gt_70",
+      "name": "RSI above 70",
+      "rule": "Open a short when RSI14 is above 70. Exit when RSI14 is below 60.",
+      "kind": "shadow_candidate",
+      "in_sample": {
+        "period": "2018-12-07 to 2024-07-25",
+        "return_pct": -7.072735985256531,
+        "buy_hold_pct": 30.927990483330696,
+        "trades": 1389,
+        "wins": 680,
+        "win_rate": 48.95608351331893,
+        "max_drawdown_pct": 7.186183461671764,
+        "final_balance": 929.2726401474347,
+        "fees_usd": 26.7410553161995,
+        "spread_slippage_usd": 26.74105481633138,
+        "short_finance_usd": 4.74862104696735
+      },
+      "out_of_sample": {
+        "period": "2024-07-25 to 2026-12-25",
+        "return_pct": -3.7025045250628974,
+        "buy_hold_pct": 14.165680717537473,
+        "trades": 581,
+        "wins": 294,
+        "win_rate": 50.602409638554214,
+        "max_drawdown_pct": 3.823522275737523,
+        "final_balance": 962.974954749371,
+        "fees_usd": 11.390334488477235,
+        "spread_slippage_usd": 11.390333993044043,
+        "short_finance_usd": 1.8585785291731607
+      },
+      "cost_stress": [
+        {
+          "multiplier": 0.5,
+          "label": "0.5x",
+          "return_pct": -2.9761516403683115,
+          "trades": 581,
+          "win_rate": 55.42168674698795,
+          "max_drawdown_pct": 3.227919503808311
+        },
+        {
+          "multiplier": 1.0,
+          "label": "1x",
+          "return_pct": -3.7025045250628974,
+          "trades": 581,
+          "win_rate": 50.602409638554214,
+          "max_drawdown_pct": 3.823522275737523
+        },
+        {
+          "multiplier": 2.0,
+          "label": "2x",
+          "return_pct": -4.995419794692213,
+          "trades": 581,
+          "win_rate": 37.34939759036144,
+          "max_drawdown_pct": 5.083874778073153
+        },
+        {
+          "multiplier": 3.0,
+          "label": "3x",
+          "return_pct": -6.26755055936153,
+          "trades": 582,
+          "win_rate": 28.006872852233677,
+          "max_drawdown_pct": 6.32745704795538
+        }
+      ],
+      "edge": false,
+      "verdict": "No edge (loses after costs)"
+    }
+  ],
+  "edge_definition": "Out-of-sample return after default fees and costs is positive and beats buy and hold.",
+  "any_edge": false,
+  "elapsed_seconds": 18.9
+}

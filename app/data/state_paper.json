@@ -1,0 +1,94 @@
+{
+  "mode": "paper",
+  "cash": 800.0312647337685,
+  "starting_balance": 1000.0,
+  "positions": {
+    "SOLUSDT": {
+      "qty": 0.8330556481172942,
+      "entry_price": 60.02,
+      "cost": 50.0,
+      "entry_fee": 0.05,
+      "side": "short",
+      "entry_time": "2026-12-26 11:55:22 UTC",
+      "platform": "binance"
+    },
+    "DOGEUSDT": {
+      "qty": 1014.9715793747463,
+      "entry_price": 0.04926,
+      "cost": 49.9975,
+      "entry_fee": 0.0499975,
+      "side": "short",
+      "entry_time": "2026-12-26 11:55:22 UTC",
+      "platform": "binance"
+    },
+    "XRPUSDT": {
+      "qty": 61.95046228634859,
+      "entry_price": 0.8068,
+      "cost": 49.98163297262604,
+      "entry_fee": 0.04998163297262604,
+      "side": "short",
+      "entry_time": "2026-12-26 13:33:08 UTC",
+      "platform": "binance"
+    },
+    "BNBUSDT": {
+      "qty": 0.10716655083972525,
+      "entry_price": 466.0,
+      "cost": 49.98960229360557,
+      "side": "long",
+      "entry_time": "2026-12-26 14:27:36 UTC",
+      "platform": "binance"
+    }
+  },
+  "trades": [
+    {
+      "time": "2026-12-26 11:55:22 UTC",
+      "symbol": "SOLUSDT",
+      "side": "SELL",
+      "qty": 0.8330556481172942,
+      "price": 60.02,
+      "quote": 50.0,
+      "fee": 0.05,
+      "pnl": null,
+      "reason": "RSI 43 is below 45"
+    },
+    {
+      "time": "2026-12-26 11:55:22 UTC",
+      "symbol": "DOGEUSDT",
+      "side": "SELL",
+      "qty": 1014.9715793747463,
+      "price": 0.04926,
+      "quote": 49.9975,
+      "fee": 0.0499975,
+      "pnl": null,
+      "reason": "RSI 43 is below 45"
+    },
+    {
+      "time": "2026-12-26 13:33:08 UTC",
+      "symbol": "XRPUSDT",
+      "side": "SELL",
+      "qty": 61.95046228634859,
+      "price": 0.8068,
+      "quote": 49.98163297262604,
+      "fee": 0.04998163297262604,
+      "pnl": null,
+      "reason": "RSI 43 is below 45"
+    },
+    {
+      "time": "2026-12-26 14:27:36 UTC",
+      "symbol": "BNBUSDT",
+      "side": "BUY",
+      "qty": 0.10716655083972525,
+      "price": 466.0,
+      "quote": 49.98960229360557,
+      "fee": 0.04998960229360557,
+      "pnl": null,
+      "reason": "EMA9 crossed above EMA21 and EMA21 is above EMA50"
+    }
+  ],
+  "daily_date": "2026-12-24",
+  "daily_start_equity": 1000.0,
+  "halted": false,
+  "created_at": "2026-12-24 13:05:26 UTC",
+  "last_exit_ms": {},
+  "paused": false
+}
