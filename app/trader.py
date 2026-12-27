@@ -656,8 +656,12 @@ class Engine:
 
         sources = (health or {}).get("sources") or {}
         enabled = [src for src, item in sources.items() if item.get("enabled")]
+        # A stale-candle warning is not a hard failure. It often means the
+        # market is closed. Real errors, stale prices and missing data still
+        # block the live gate.
         bad = ["%s: %s" % (item.get("name") or src, item.get("status"))
-               for src, item in sources.items() if item.get("enabled") and item.get("status") != "ok"]
+               for src, item in sources.items()
+               if item.get("enabled") and item.get("status") not in ("ok", "warning")]
         health_ok = bool(enabled) and not bad
         if health_ok:
             health_note = "All enabled data sources are OK"
