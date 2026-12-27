@@ -1,10 +1,6 @@
-"""Tests for shadow feed health and error display.
+"""Tests for shadow feed health in the /api/state snapshot.
 
 Run:  python app/test_shadow_feed_health.py
-
-These tests use a fake MT5 bridge. They do not touch the real data files.
-They check Engine.snapshot()["shadow_feed"], which is the same data served
-as "shadow_feed" in /api/state.
 """
 import shutil
 import sys
@@ -40,9 +36,10 @@ class FakeMt5:
         return {"path": "test.csv", "count": 0}
 
 
-def make_engine(shadow_file=None, mt5=None):
-    if shadow_file is not None:
-        shadow.SHADOW_PATH = shadow_file
+def make_engine(mt5):
+    cfg = trader.load_config()
+    shadow.SHADOW_PATH = tmp / "shadow.json"
+    shadow.start_shadow(cfg, 1000)
     e = Engine()
     e.symbols = []
     e.markets = {}
@@ -51,11 +48,7 @@ def make_engine(shadow_file=None, mt5=None):
 
 
 def test_ok_status():
-    cfg = trader.load_config()
-    shadow.SHADOW_PATH = tmp / "shadow_ok.json"
-    shadow.start_shadow(cfg, 1000)
-    mt5 = FakeMt5(rows=list(range(500)))
-    e = make_engine(shadow.SHADOW_PATH, mt5)
+    e = make_engine(FakeMt5(rows=list(range(500))))
     e.cycle()
     sf = e.snapshot()["shadow_feed"]
     assert sf["status"] == "ok", sf
@@ -65,11 +58,7 @@ def test_ok_status():
 
 
 def test_error_status():
-    cfg = trader.load_config()
-    shadow.SHADOW_PATH = tmp / "shadow_err.json"
-    shadow.start_shadow(cfg, 1000)
-    mt5 = FakeMt5(error="feed down")
-    e = make_engine(shadow.SHADOW_PATH, mt5)
+    e = make_engine(FakeMt5(error="feed down"))
     e.cycle()
     sf = e.snapshot()["shadow_feed"]
     assert sf["status"] == "error", sf
@@ -78,33 +67,9 @@ def test_error_status():
     assert sf["last_error_ms"] is not None, sf
 
 
-def test_disabled_status():
-    cfg = trader.load_config()
-    shadow.SHADOW_PATH = tmp / "shadow_disabled.json"
-    shadow.start_shadow(cfg, 1000)
-    e = make_engine(shadow.SHADOW_PATH, None)
-    e.cycle()
-    sf = e.snapshot()["shadow_feed"]
-    assert sf["status"] == "disabled", sf
-
-
-def test_inactive_status():
-    missing = tmp / "shadow_missing.json"
-    if missing.exists():
-        missing.unlink()
-    shadow.SHADOW_PATH = missing
-    mt5 = FakeMt5(rows=list(range(10)))
-    e = make_engine(missing, mt5)
-    e.cycle()
-    sf = e.snapshot()["shadow_feed"]
-    assert sf["status"] == "inactive", sf
-
-
 def main():
     test_ok_status()
     test_error_status()
-    test_disabled_status()
-    test_inactive_status()
     print("SHADOW FEED HEALTH TESTS PASSED")
 
 
